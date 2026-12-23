@@ -8,7 +8,12 @@ labels: labels.yaml
 legend: none
 trim_tail: true
 xtick_stride: 10 # the same ticks among figures (every second in intervals of 100 ms)
-svg: # options only for SVG figures (default), which are output as PDF by `--format pdf`
+pdf: # options only for PDF figures (`--format pdf`), four of which fit in the text width of papers
+  width: 42.5mm
+  aspect: 0.6
+svg: # options only for SVG figures (default), four of which fit in the width of 16:9 slides
+  width: 78mm
+  height: 60mm
   abbreviate: true # by abbreviations in labels.yaml
   xtick_stride: 20 # every two seconds for larger fonts
 
@@ -41,6 +46,7 @@ figures:
       write_ratio: [1.0]
   - output: out/fig/timeline/memory_write{write_ratio}
     y: rss
+    ylabel: Usage [MiB]
     yunit: MiB
     x: time
     where:
@@ -76,6 +82,7 @@ figures:
       write_ratio: [1.0]
   - output: out/fig/timeline/half_cpus/memory_write{write_ratio}
     y: rss
+    ylabel: Usage [MiB]
     yunit: MiB
     x: time
     where:

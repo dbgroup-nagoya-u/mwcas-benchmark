@@ -5,7 +5,12 @@
 csv: out/mcas.csv
 labels: labels.yaml
 legend: none
-svg: # options only for SVG figures (default), which are output as PDF by `--format pdf`
+pdf: # options only for PDF figures (`--format pdf`), four of which fit in the text width of papers
+  width: 42.5mm
+  aspect: 0.6
+svg: # options only for SVG figures (default), four of which fit in the width of 16:9 slides
+  width: 78mm
+  height: 60mm
   abbreviate: true # by abbreviations in labels.yaml
 
 figures:
