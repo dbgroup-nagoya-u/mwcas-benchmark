@@ -22,7 +22,7 @@ Examples:
   %(prog)s results.csv -y throughput -x num_thread \\
     --where write_ratio=0.5 target_num=3 skew_parameter=1.0 -o fig
 
-  # the 99th percentile latency of MwCAS operations over skew parameters
+  # the 99th percentile latency of MCAS operations over skew parameters
   %(prog)s results.csv -y latency:MCAS:0.99 -x skew_parameter \\
     --where write_ratio=0.5 target_num=3 'num_thread=$cpus' -o fig
 
@@ -35,7 +35,7 @@ Examples:
     --where write_ratio=0.5 target_num=3 skew_parameter=1.0 --legend-only -o legend
 
   # all figures in a config file (see the README of cpp-benchmark-plot for its format)
-  %(prog)s --config bin/fig_mwcas.yaml
+  %(prog)s --config bin/fig_mcas.yaml
 """
 
 import sys

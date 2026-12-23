@@ -1,7 +1,7 @@
 # Typical figures of results by timeline.yaml, which are output to out/timeline.csv by the steps in
 # README.md (paths are relative to this file). `trim_tail` removes intervals after the first worker
 # finished, where the remaining workers run with lower contention. Figures with a half of CPUs are
-# output to out/fig/timeline/half_cpus, and the others to out/fig/timeline/all_cpus.
+# output to out/fig/timeline/half_cpus, and the others directly to out/fig/timeline.
 
 csv: out/timeline.csv
 labels: labels.yaml
@@ -16,24 +16,30 @@ figures:
   #-----------------------------------------------------------------------------
   # as many threads as CPUs
   #-----------------------------------------------------------------------------
-  - output: out/fig/timeline/all_cpus/throughput_write{write_ratio}
+  - output: out/fig/timeline/throughput_write{write_ratio}
     y: throughput
     x: time
     where:
       num_thread: $cpus
     foreach:
       write_ratio: [0.05, 0.5, 1.0]
-  - output: out/fig/timeline/all_cpus/latency_p99_MCAS_write{write_ratio}
-    y: latency:MCAS:0.99
-    ylabel: P99 MCAS latency [µs]
+  - &all_p99
+    output: out/fig/timeline/latency_p99_{op}_write{write_ratio}
+    y: latency:{op}:0.99
+    ylabel: P99 {op} latency [µs]
     yunit: us
     logy: true
     x: time
     where:
       num_thread: $cpus
     foreach:
-      write_ratio: [0.05, 0.5, 1.0]
-  - output: out/fig/timeline/all_cpus/memory_write{write_ratio}
+      op: [Read, MCAS]
+      write_ratio: [0.05, 0.5]
+  - <<: *all_p99 # without read operations
+    foreach:
+      op: [MCAS]
+      write_ratio: [1.0]
+  - output: out/fig/timeline/memory_write{write_ratio}
     y: rss
     yunit: MiB
     x: time
@@ -52,16 +58,22 @@ figures:
       num_thread: $cpus/2
     foreach:
       write_ratio: [0.05, 0.5, 1.0]
-  - output: out/fig/timeline/half_cpus/latency_p99_MCAS_write{write_ratio}
-    y: latency:MCAS:0.99
-    ylabel: P99 MCAS latency [µs]
+  - &half_p99
+    output: out/fig/timeline/half_cpus/latency_p99_{op}_write{write_ratio}
+    y: latency:{op}:0.99
+    ylabel: P99 {op} latency [µs]
     yunit: us
     logy: true
     x: time
     where:
       num_thread: $cpus/2
     foreach:
-      write_ratio: [0.05, 0.5, 1.0]
+      op: [Read, MCAS]
+      write_ratio: [0.05, 0.5]
+  - <<: *half_p99 # without read operations
+    foreach:
+      op: [MCAS]
+      write_ratio: [1.0]
   - output: out/fig/timeline/half_cpus/memory_write{write_ratio}
     y: rss
     yunit: MiB

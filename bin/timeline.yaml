@@ -1,5 +1,5 @@
-# MwCAS implementations over time under high load (as many threads as CPUs or a half of them, and
-# the defaults of mwcas.yaml), whose results are output to a CSV file separate from mwcas.csv
+# MCAS implementations over time under high load (as many threads as CPUs or a half of them, and
+# the defaults of mcas.yaml), whose results are output to a CSV file separate from mcas.csv
 # because they include timelines. Each combination is measured once, because averaging repeated
 # results for each interval blurs transient changes occurring at different times.
 

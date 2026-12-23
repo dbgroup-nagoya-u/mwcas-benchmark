@@ -1,7 +1,7 @@
 [project]
-name = "mwcas-benchmark-scripts"
+name = "mcas-benchmark-scripts"
 version = "0.0.0"
-description = "Scripts to measure and plot performance of MwCAS"
+description = "Scripts to measure and plot performance of MCAS"
 requires-python = ">=3.12"
 dependencies = [
   "cpp-benchmark-measure",

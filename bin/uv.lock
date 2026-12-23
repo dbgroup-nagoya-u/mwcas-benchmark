@@ -354,7 +354,7 @@ wheels = [
 ]
 
 [[package]]
-name = "mwcas-benchmark-scripts"
+name = "mcas-benchmark-scripts"
 version = "0.0.0"
 source = { virtual = "." }
 dependencies = [

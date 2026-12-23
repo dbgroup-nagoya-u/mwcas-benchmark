@@ -1,4 +1,4 @@
-# MwCAS implementations over the number of threads, the number of target words, and skew parameters,
+# MCAS implementations over the number of threads, the number of target words, and skew parameters,
 # each of which is varied in turn with the defaults of the others for each write ratio (see
 # README.md).
 

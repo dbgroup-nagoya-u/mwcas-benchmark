@@ -15,12 +15,12 @@ This directory has scripts to measure performance over parameters and to plot th
 - [`plot.py`](plot.py): converts CSV files into SVG or PDF figures.
 - [`pyproject.toml`](pyproject.toml) and [`uv.lock`](uv.lock): dependencies of the scripts for uv.
 - Sample config files of `measure.py`:
-    - [`mwcas.yaml`](mwcas.yaml): MwCAS implementations over the number of threads, the number of target words, and skew parameters, each of which is varied in turn for each write ratio.
-    - [`timeline.yaml`](timeline.yaml): MwCAS implementations over time under high load (as many threads as CPUs or a half of them), measured with `--timeline_interval` and `--memory_timeline`.
+    - [`mcas.yaml`](mcas.yaml): MCAS implementations over the number of threads, the number of target words, and skew parameters, each of which is varied in turn for each write ratio.
+    - [`timeline.yaml`](timeline.yaml): MCAS implementations over time under high load (as many threads as CPUs or a half of them), measured with `--timeline_interval` and `--memory_timeline`.
 - Sample config files of `plot.py`, which list typical figures to be output at once:
-    - [`fig_mwcas.yaml`](fig_mwcas.yaml): figures of results by `mwcas.yaml`.
+    - [`fig_mcas.yaml`](fig_mcas.yaml): figures of results by `mcas.yaml`.
     - [`fig_timeline.yaml`](fig_timeline.yaml): figures of results by `timeline.yaml`.
-- [`labels.yaml`](labels.yaml): display names of MwCAS implementations for `plot.py`, whose order fixes their styles among figures.
+- [`labels.yaml`](labels.yaml): display names of MCAS implementations for `plot.py`, whose order fixes their styles among figures.
 
 ## Steps
 
@@ -32,38 +32,38 @@ Build `run_bench` in a release build (see [README.md](../README.md)) and install
 
 ### 2. Measure Performance
 
-Check the number of runs first, which helps to estimate the total time of measurement, and then measure performance. The following commands output results of `mwcas.yaml` to `bin/out/mwcas.csv` and those of `timeline.yaml` to `bin/out/timeline.csv`.
+Check the number of runs first, which helps to estimate the total time of measurement, and then measure performance. The following commands output results of `mcas.yaml` to `bin/out/mcas.csv` and those of `timeline.yaml` to `bin/out/timeline.csv`.
 
 ```bash
 # show the number of runs without running benchmarks
-./bin/measure.py ./build/release/run_bench bin/mwcas.yaml --dry-run
+./bin/measure.py ./build/release/run_bench bin/mcas.yaml --dry-run
 
 # measure and output results to CSV files (with progress in log files)
 mkdir -p bin/out
-./bin/measure.py ./build/release/run_bench bin/mwcas.yaml \
-  -o bin/out/mwcas.csv 2> bin/out/mwcas.log
+./bin/measure.py ./build/release/run_bench bin/mcas.yaml \
+  -o bin/out/mcas.csv 2> bin/out/mcas.log
 ./bin/measure.py ./build/release/run_bench bin/timeline.yaml \
   -o bin/out/timeline.csv 2> bin/out/timeline.log
 ```
 
 - The progress is output to the standard error with the date and time of each run, which also appears in the `datetime` column of results.
 - If a run fails, the script reports it and continues the others, and finally exits with an error.
-- An existing CSV file is not overwritten. `--append` adds results to it if its header matches, and creates it otherwise (e.g., `--vary skew_parameter -o bin/out/mwcas.csv --append` to measure performance over skew parameters again).
+- An existing CSV file is not overwritten. `--append` adds results to it if its header matches, and creates it otherwise (e.g., `--vary skew_parameter -o bin/out/mcas.csv --append` to measure performance over skew parameters again).
 - The `cpus` column records the number of CPUs available in measurement, so that figures can select results with as many threads as CPUs by `num_thread=$cpus` regardless of machines.
 - To bind CPUs and memory, run the script with `numactl` (e.g., `numactl -N 0 -m 0 ./bin/measure.py ...`). The benchmark processes inherit its policies, and the number of threads given by `max_cpus` and `divide_cpus` counts only the CPUs available to the script.
 
 ### 3. Plot Results
 
-Output the figures listed in [`fig_mwcas.yaml`](fig_mwcas.yaml) and [`fig_timeline.yaml`](fig_timeline.yaml) at once, or a figure by giving a metric (`-y`), an x-axis (`-x`), and values of the other columns (`--where`). Each implementation is drawn as a line, and repeated results are averaged.
+Output the figures listed in [`fig_mcas.yaml`](fig_mcas.yaml) and [`fig_timeline.yaml`](fig_timeline.yaml) at once, or a figure by giving a metric (`-y`), an x-axis (`-x`), and values of the other columns (`--where`). Each implementation is drawn as a line, and repeated results are averaged.
 
 ```bash
-# output all the figures in the config files to bin/out/fig/{mwcas,timeline} (`--only TEXT`
+# output all the figures in the config files to bin/out/fig/{mcas,timeline} (`--only TEXT`
 # selects those whose output paths contain the text)
-./bin/plot.py --config bin/fig_mwcas.yaml
+./bin/plot.py --config bin/fig_mcas.yaml
 ./bin/plot.py --config bin/fig_timeline.yaml
 
 # output a figure of throughput over the number of threads
-./bin/plot.py bin/out/mwcas.csv -o throughput \
+./bin/plot.py bin/out/mcas.csv -o throughput \
   -y throughput -x num_thread --where write_ratio=0.5 target_num=3 skew_parameter=1.0
 
 # output a figure of throughput over time until the first worker finished
