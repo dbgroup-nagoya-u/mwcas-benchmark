@@ -96,7 +96,12 @@ Each competitor is selected by its CLI option, and multiple options measure the 
 | `--dlf_mwcas` | Deadlock-free MwCAS (`deadlock_free::MwCASDescriptor`) |
 | `--casn` | CASN (`lock_free::CASNDescriptor`) |
 | `--aopt` | AOPT (`lock_free::AOPTDescriptor`) |
+| `--lf_mwcas_no_backoff` | `--lf_mwcas` without back-off |
+| `--casn_no_backoff` | `--casn` without back-off |
+| `--aopt_no_backoff` | `--aopt` without back-off |
 | `--pmwcas` | microsoft/pmwcas (only with `MWCAS_BENCH_USE_PMWCAS=ON`) |
+
+The lock-free implementations wait with exponential back-off before helping other MwCAS operations (`MWCAS_USE_BACKOFF` of the mwcas library). Those with `_no_backoff` help them immediately for ablation studies, and are built from copies of the same sources in a different namespace (see [`cmake/mwcas_no_backoff.cmake`](cmake/mwcas_no_backoff.cmake)), so that a single binary has both of them.
 
 ### Words and Operations
 

@@ -134,6 +134,9 @@ using Competitors = ::testing::Types<  //
     CASN,
     AOPT,
     LFMwCAS,
+    CASNNoBackOff,
+    AOPTNoBackOff,
+    LFMwCASNoBackOff,
 #ifdef MWCAS_BENCH_USE_PMWCAS
     PMwCAS,
 #endif

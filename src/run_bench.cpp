@@ -81,6 +81,24 @@ ABSL_FLAG(  //
     false,
     "Use the AOPT algorithm as a competitor.");
 
+ABSL_FLAG(  //
+    bool,
+    lf_mwcas_no_backoff,
+    false,
+    "Use lock-free MwCAS without back-off before helping as a competitor.");
+
+ABSL_FLAG(  //
+    bool,
+    casn_no_backoff,
+    false,
+    "Use the CASN algorithm without back-off before helping as a competitor.");
+
+ABSL_FLAG(  //
+    bool,
+    aopt_no_backoff,
+    false,
+    "Use the AOPT algorithm without back-off before helping as a competitor.");
+
 #ifdef MWCAS_BENCH_USE_PMWCAS
 ABSL_FLAG(  //
     bool,
@@ -169,6 +187,11 @@ RunWithSelectedImplementation()
   if (absl::GetFlag(FLAGS_dlf_mwcas)) RunBenchmark<DLFMwCAS>("Deadlock-free MwCAS");
   if (absl::GetFlag(FLAGS_casn)) RunBenchmark<CASN>("CASN");
   if (absl::GetFlag(FLAGS_aopt)) RunBenchmark<AOPT>("AOPT");
+  if (absl::GetFlag(FLAGS_lf_mwcas_no_backoff)) {
+    RunBenchmark<LFMwCASNoBackOff>("Lock-free MwCAS without back-off");
+  }
+  if (absl::GetFlag(FLAGS_casn_no_backoff)) RunBenchmark<CASNNoBackOff>("CASN without back-off");
+  if (absl::GetFlag(FLAGS_aopt_no_backoff)) RunBenchmark<AOPTNoBackOff>("AOPT without back-off");
 #ifdef MWCAS_BENCH_USE_PMWCAS
   if (absl::GetFlag(FLAGS_pmwcas)) RunBenchmark<PMwCAS>("PMwCAS");
 #endif

@@ -156,6 +156,9 @@ template class Target<CASN>;
 template class Target<AOPT>;
 template class Target<LFMwCAS>;
 template class Target<LFMwCASWeak>;
+template class Target<CASNNoBackOff>;
+template class Target<AOPTNoBackOff>;
+template class Target<LFMwCASNoBackOff>;
 #ifdef MWCAS_BENCH_USE_PMWCAS
 template class Target<PMwCAS>;
 #endif

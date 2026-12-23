@@ -1,6 +1,7 @@
 # MCAS implementations over the number of threads, the number of target words, and skew parameters,
 # each of which is varied in turn with the defaults of the others for each write ratio (see
-# README.md).
+# README.md). Implementations without back-off (`*_no_backoff`) are measured only over the number of
+# threads for ablation studies (see fig_mcas.yaml).
 
 repeat: 5
 
@@ -10,6 +11,9 @@ competitors:
   - dlf_mwcas
   - casn
   - aopt
+  - lf_mwcas_no_backoff
+  - casn_no_backoff
+  - aopt_no_backoff
 
 # fixed (given explicitly to be output as columns)
 affinity: scatter
@@ -26,6 +30,8 @@ num_thread:
 target_num:
   values: { start: 1, stop: 8, step: 1 }
   default: 3
+  competitors: &with_backoff [lf_mwcas, lf_mwcas_weak, dlf_mwcas, casn, aopt]
 skew_parameter:
   values: { start: 0.0, stop: 2.0, step: 0.25 }
   default: 1.0
+  competitors: *with_backoff

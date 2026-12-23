@@ -39,6 +39,9 @@
 #include <dbgroup/atomic/mwcas/lock_free/casn_descriptor.hpp>
 #include <dbgroup/atomic/mwcas/lock_free/mwcas_descriptor.hpp>
 #include <dbgroup/atomic/mwcas/lock_free/mwcas_descriptor_weak.hpp>
+#include <dbgroup/atomic/mwcas_no_backoff/lock_free/aopt_descriptor.hpp>
+#include <dbgroup/atomic/mwcas_no_backoff/lock_free/casn_descriptor.hpp>
+#include <dbgroup/atomic/mwcas_no_backoff/lock_free/mwcas_descriptor.hpp>
 #include <dbgroup/constants.hpp>
 #include <dbgroup/memory/utility.hpp>
 
@@ -65,6 +68,15 @@ using LFMwCAS = ::dbgroup::atomic::mwcas::lock_free::MwCASDescriptor;
 
 /// @brief Lock-free MwCAS that embeds versions in words.
 using LFMwCASWeak = ::dbgroup::atomic::mwcas::lock_free::MwCASDescriptorWeak;
+
+/// @brief The CASN algorithm without back-off before helping.
+using CASNNoBackOff = ::dbgroup::atomic::mwcas_no_backoff::lock_free::CASNDescriptor;
+
+/// @brief The AOPT algorithm without back-off before helping.
+using AOPTNoBackOff = ::dbgroup::atomic::mwcas_no_backoff::lock_free::AOPTDescriptor;
+
+/// @brief Lock-free MwCAS without back-off before helping.
+using LFMwCASNoBackOff = ::dbgroup::atomic::mwcas_no_backoff::lock_free::MwCASDescriptor;
 
 #ifdef MWCAS_BENCH_USE_PMWCAS
 /// @brief The MwCAS implementation of microsoft/pmwcas.

@@ -1,11 +1,18 @@
-# Display names of competitors, whose order fixes their styles among figures.
+# Display names of competitors, whose order fixes their styles among figures. Implementations with
+# and without back-off are grouped to share a color.
 
 series:
   dlf_mwcas: MCAS (DLF)
-  casn: CASN
-  aopt: AOPT
+  casn_group:
+    casn_no_backoff: CASN w/o backoff
+    casn: CASN
+  aopt_group:
+    aopt_no_backoff: AOPT w/o backoff
+    aopt: AOPT
   lf_mwcas_weak: MCAS (LF-weak)
-  lf_mwcas: MCAS (LF)
+  lf_mwcas_group:
+    lf_mwcas_no_backoff: MCAS (LF) w/o backoff
+    lf_mwcas: MCAS (LF)
   pmwcas: PMwCAS
 
 # Abbreviations of words in axis labels, which SVG figures always use (`svg: {abbreviate: true}`
