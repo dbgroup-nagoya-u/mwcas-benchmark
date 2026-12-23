@@ -1,6 +1,6 @@
 # MwCAS Benchmark
 
-[![Ubuntu 24.04](https://github.com/dbgroup-nagoya-u/mwcas-benchmark/actions/workflows/ubuntu_24.yaml/badge.svg)](https://github.com/dbgroup-nagoya-u/mwcas-benchmark/actions/workflows/ubuntu_24.yaml) [![Ubuntu 22.04](https://github.com/dbgroup-nagoya-u/mwcas-benchmark/actions/workflows/ubuntu_22.yaml/badge.svg)](https://github.com/dbgroup-nagoya-u/mwcas-benchmark/actions/workflows/ubuntu_22.yaml)
+[![Ubuntu 26.04](https://github.com/dbgroup-nagoya-u/mwcas-benchmark/actions/workflows/ubuntu_26.yaml/badge.svg?branch=main)](https://github.com/dbgroup-nagoya-u/mwcas-benchmark/actions/workflows/ubuntu_26.yaml) [![Ubuntu 24.04](https://github.com/dbgroup-nagoya-u/mwcas-benchmark/actions/workflows/ubuntu_24.yaml/badge.svg?branch=main)](https://github.com/dbgroup-nagoya-u/mwcas-benchmark/actions/workflows/ubuntu_24.yaml)
 
 This repository measures throughput and latency of multi-word compare-and-swap (MwCAS) implementations in [mwcas](https://github.com/dbgroup-nagoya-u/mwcas) with workloads that read and swap words in an array.
 
