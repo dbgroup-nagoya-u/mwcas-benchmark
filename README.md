@@ -48,6 +48,9 @@ We use [mimalloc](https://github.com/microsoft/mimalloc) for efficient memory al
 #### Build Options for Unit Testing
 
 - `MWCAS_BENCH_BUILD_TESTS`: build unit tests if `ON` (default: `OFF`).
+- `MWCAS_BENCH_TEST_SANITIZER`: sanitizers for unit tests and their dependencies (default: `none`). They cannot be used with mimalloc.
+    - `thread`: use ThreadSanitizer. We recommend Clang 18 or later.
+    - `address`: use AddressSanitizer and UndefinedBehaviorSanitizer.
 
 ### Build and Run Unit Tests
 
