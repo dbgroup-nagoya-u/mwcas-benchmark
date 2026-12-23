@@ -19,24 +19,43 @@
 
 // C++ standard libraries
 #include <cstddef>
-#include <random>
+#include <cstdint>
 #include <stdexcept>
 #include <string_view>
 #include <utility>
 #include <vector>
 
-// external C++ libraries
+// our libraries
+#include <dbgroup/random/permutation.hpp>
+#include <dbgroup/random/ratio_selector.hpp>
+#include <dbgroup/random/splitmix64.hpp>
 #include <dbgroup/random/zipf.hpp>
 
-namespace dbgroup
+namespace dbgroup::mwcas_bench
 {
+/**
+ * @brief A class for generating benchmark operations.
+ *
+ * Each operation reads a word or swaps multiple words, which are chosen
+ * according to Zipf's law. Frequently accessed words are scattered over an
+ * array by a pseudo-random permutation.
+ *
+ * @note Our benchmark template requires this class.
+ */
 class OperationEngine
 {
   /*##########################################################################*
-   * Type aliases
+   * Internal type aliases
    *##########################################################################*/
 
+  /// @brief A distribution for choosing target words.
   using Zipf = ::dbgroup::random::ApproxZipfDistribution<size_t>;
+
+  /// @brief A random value generator.
+  using Rand = ::dbgroup::random::SplitMix64;
+
+  /// @brief A permutation for scattering frequently accessed words.
+  using Permutation = ::dbgroup::random::Permutation<size_t>;
 
  public:
   /*##########################################################################*
@@ -48,13 +67,21 @@ class OperationEngine
    *
    * @note Our benchmark template requires this type.
    */
-  enum OPType {
+  enum OPType : uint8_t {
     kRead = 0,
-    kMwCAS,
+    kMCAS,
     kTotalNum,  /// @note This element is mandatory.
   };
 
-  /// @note Our benchmark template requires this field.
+  /**
+   * @brief A class for representing operation details (i.e., the positions of
+   * target words).
+   *
+   * MwCAS operations use all the positions, which are unique and in ascending
+   * order. Read operations have only one position.
+   *
+   * @note Our benchmark template requires this type.
+   */
   using Operation = std::vector<size_t>;
 
   /**
@@ -70,39 +97,29 @@ class OperationEngine
      *########################################################################*/
 
     /**
-     * @param target_num The number of target words fow MwCAS.
-     * @param array_cap The capacity of an array.
-     * @param skew_param A skew parameter in Zipf's law.
-     * @param random_seed A seed value for reproducibility.
-     * @param pos_index The index for indicating actual positions in an array.
-     * @param read_ratio The ratio of read operations.
+     * @param target_num The number of target words of each MwCAS operation.
+     * @param arr_cap The number of words in an array.
+     * @param zipf A distribution for choosing target words.
+     * @param permutation A permutation for scattering target words.
+     * @param op_selector A selector of operation types.
+     * @param rand_seed A random seed.
      */
     OPIter(  //
-        const size_t target_num,
-        const size_t arr_cap,
-        const double skew_parameter,
-        const size_t rand_seed,
-        Operation pos_index,
-        const double read_ratio)
-        : zipf_{0, arr_cap - 1, skew_parameter}
-        , rand_{rand_seed}
-        , target_num_{target_num}
-        , positions_(target_num, 0)
-        , pos_index_{std::move(pos_index)}
-        , read_ratio_{read_ratio}
-    {
-      ++(*this);
-    }
+        size_t target_num,
+        size_t arr_cap,
+        const Zipf& zipf,
+        const Permutation& permutation,
+        ::dbgroup::random::RatioSelector<OPType> op_selector,
+        size_t rand_seed);
 
+    OPIter(const OPIter&) = delete;
     OPIter(OPIter&&) noexcept = default;
+
+    auto operator=(const OPIter& obj) -> OPIter& = delete;
     auto operator=(OPIter&&) noexcept -> OPIter& = default;
 
-    // forbit copying
-    OPIter(const OPIter&) = delete;
-    auto operator=(const OPIter& obj) -> OPIter& = delete;
-
     /*########################################################################*
-     * Public destructor
+     * Public destructors
      *########################################################################*/
 
     ~OPIter() = default;
@@ -112,11 +129,11 @@ class OperationEngine
      *########################################################################*/
 
     /**
-     * @retval true if this iterator has other operations.
-     * @retval false otherwise.
+     * @retval true always because this iterator generates operations endlessly.
      * @note Our benchmark template requires this operator.
      */
-    [[nodiscard]] constexpr explicit
+    [[nodiscard]]
+    constexpr explicit
     operator bool() const
     {
       return true;
@@ -124,10 +141,11 @@ class OperationEngine
 
     /**
      * @retval 1st: The current operation type.
-     * @retval 2nd: Operation arguments.
+     * @retval 2nd: The positions of target words.
      * @note Our benchmark template requires this operator.
      */
-    [[nodiscard]] auto
+    [[nodiscard]]
+    auto
     operator*() const  //
         -> std::pair<OPType, Operation>
     {
@@ -148,29 +166,28 @@ class OperationEngine
      * Internal member variables
      *########################################################################*/
 
-    /// @brief A zipf distribution.
-    Zipf zipf_{};
-
-    /// @brief A random value generator.
-    std::mt19937_64 rand_{};
-
-    /// @brief The number of target words for MwCAS.
+    /// @brief The number of target words of each MwCAS operation.
     size_t target_num_{};
 
-    /// @brief The position of a target page.
-    std::vector<size_t> positions_{};
+    /// @brief The number of words in an array.
+    size_t arr_cap_{};
 
-    /// @brief The index for indicating actual positions in an array.
-    Operation pos_index_{};
+    /// @brief A distribution for choosing target words.
+    Zipf zipf_{};
 
-    /// @brief The ratio of read operations.
-    double read_ratio_{};
+    /// @brief A permutation for scattering target words.
+    Permutation permutation_{};
 
-    /// @brief A distribution for selecting operation types.
-    std::uniform_real_distribution<double> type_dist_{0.0, 1.0};
+    /// @brief A selector of operation types.
+    ::dbgroup::random::RatioSelector<OPType> op_selector_;
+
+    /// @brief A random value generator.
+    Rand rand_{};
+
+    /// @brief The positions of target words.
+    Operation positions_{};
 
     /// @brief An operation type to be executed.
-    /// @note Our benchmark template requires this field.
     OPType type_{};
   };
 
@@ -179,26 +196,25 @@ class OperationEngine
    *##########################################################################*/
 
   /**
-   * @brief Construct a new OperationEngine object.
-   *
-   * @param target_num The number of target words fow MwCAS.
-   * @param array_cap The capacity of an array.
-   * @param skew_param A skew parameter in Zipf's law.
-   * @param random_seed A seed value for reproducibility.
-   * @param read_ratio The ratio of read operations.
+   * @param target_num The number of target words of each MwCAS operation.
+   * @param arr_cap The number of words in an array.
+   * @param skew_param A skew parameter of Zipf distributions.
+   * @param write_ratio A ratio of write (i.e., MwCAS) operations.
+   * @param rand_seed A random seed for scattering target words.
+   * @throw std::invalid_argument if `target_num` is zero or exceeds `arr_cap`.
    */
   OperationEngine(  //
       size_t target_num,
-      size_t array_cap,
+      size_t arr_cap,
       double skew_param,
-      size_t random_seed,
-      double read_ratio = 0.0);
+      double write_ratio,
+      size_t rand_seed);
 
   OperationEngine(const OperationEngine&) = default;
   OperationEngine(OperationEngine&&) = default;
 
-  OperationEngine& operator=(const OperationEngine& obj) = default;
-  OperationEngine& operator=(OperationEngine&&) = default;
+  auto operator=(const OperationEngine& obj) -> OperationEngine& = default;
+  auto operator=(OperationEngine&&) -> OperationEngine& = default;
 
   /*##########################################################################*
    * Public destructors
@@ -210,7 +226,11 @@ class OperationEngine
    * Public APIs
    *##########################################################################*/
 
-  /// @note Our benchmark template requires this field.
+  /**
+   * @param e An operation type.
+   * @return The type name for output.
+   * @note Our benchmark template requires this function.
+   */
   static constexpr auto
   EnumToString(        //
       const OPType e)  //
@@ -219,28 +239,27 @@ class OperationEngine
     switch (e) {
       case kRead:
         return "Read";
-      case kMwCAS:
-        return "MwCAS";
+      case kMCAS:
+        return "MCAS";
       default:
-        throw std::runtime_error{"Found the unkown operation type."};
+        throw std::runtime_error{"Found the unknown operation type."};
     }
   }
 
   /**
-   * @brief Get the Operation Iter object
-   *
    * @param thread_id A unique thread ID.
    * @param rand_seed A random seed.
    * @return An iterator for generating operations.
    * @note Our benchmark template requires this function.
    */
-  [[nodiscard]] auto
+  [[nodiscard]]
+  auto
   GetOPIter(  //
       [[maybe_unused]] const size_t thread_id,
       const size_t rand_seed) const  //
       -> OPIter
   {
-    return OPIter{target_num_, arr_cap_, skew_parameter_, rand_seed, pos_index_, read_ratio_};
+    return OPIter{target_num_, arr_cap_, zipf_, permutation_, op_selector_, rand_seed};
   }
 
  private:
@@ -248,22 +267,22 @@ class OperationEngine
    * Internal member variables
    *##########################################################################*/
 
-  /// @brief The index for indicating actual positions in an array.
-  std::vector<size_t> pos_index_{};
-
-  /// @brief The capacity of an array.
-  size_t arr_cap_{};
-
-  /// @brief The number of target words for MwCAS.
+  /// @brief The number of target words of each MwCAS operation.
   size_t target_num_{};
 
-  /// @brief A skew parameter in Zipf's law.
-  double skew_parameter_{};
+  /// @brief The number of words in an array.
+  size_t arr_cap_{};
 
-  /// @brief The ratio of read operations.
-  double read_ratio_{};
+  /// @brief A distribution for choosing target words.
+  Zipf zipf_{};
+
+  /// @brief A permutation for scattering target words.
+  Permutation permutation_{};
+
+  /// @brief A selector of operation types according to the write ratio.
+  ::dbgroup::random::RatioSelector<OPType> op_selector_;
 };
 
-}  // namespace dbgroup
+}  // namespace dbgroup::mwcas_bench
 
 #endif  // DBGROUP_MWCAS_BENCHMARK_OPERATION_ENGINE_HPP_
