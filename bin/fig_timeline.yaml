@@ -1,0 +1,83 @@
+# Typical figures of results by timeline.yaml, which are output to out/timeline.csv by the steps in
+# README.md (paths are relative to this file). `trim_tail` removes intervals after the first worker
+# finished, where the remaining workers run with lower contention. Figures with a half of CPUs are
+# output to out/fig/timeline/half_cpus, and the others to out/fig/timeline/all_cpus.
+
+csv: out/timeline.csv
+labels: labels.yaml
+legend: none
+trim_tail: true
+xtick_stride: 10 # the same ticks among figures (every second in intervals of 100 ms)
+svg: # options only for SVG figures (default), which are output as PDF by `--format pdf`
+  abbreviate: true # by abbreviations in labels.yaml
+  xtick_stride: 20 # every two seconds for larger fonts
+
+figures:
+  #-----------------------------------------------------------------------------
+  # as many threads as CPUs
+  #-----------------------------------------------------------------------------
+  - output: out/fig/timeline/all_cpus/throughput_write{write_ratio}
+    y: throughput
+    x: time
+    where:
+      num_thread: $cpus
+    foreach:
+      write_ratio: [0.05, 0.5, 1.0]
+  - output: out/fig/timeline/all_cpus/latency_p99_MCAS_write{write_ratio}
+    y: latency:MCAS:0.99
+    ylabel: P99 MCAS latency [µs]
+    yunit: us
+    logy: true
+    x: time
+    where:
+      num_thread: $cpus
+    foreach:
+      write_ratio: [0.05, 0.5, 1.0]
+  - output: out/fig/timeline/all_cpus/memory_write{write_ratio}
+    y: rss
+    yunit: MiB
+    x: time
+    where:
+      num_thread: $cpus
+    foreach:
+      write_ratio: [0.05, 0.5, 1.0]
+
+  #-----------------------------------------------------------------------------
+  # a half of CPUs
+  #-----------------------------------------------------------------------------
+  - output: out/fig/timeline/half_cpus/throughput_write{write_ratio}
+    y: throughput
+    x: time
+    where:
+      num_thread: $cpus/2
+    foreach:
+      write_ratio: [0.05, 0.5, 1.0]
+  - output: out/fig/timeline/half_cpus/latency_p99_MCAS_write{write_ratio}
+    y: latency:MCAS:0.99
+    ylabel: P99 MCAS latency [µs]
+    yunit: us
+    logy: true
+    x: time
+    where:
+      num_thread: $cpus/2
+    foreach:
+      write_ratio: [0.05, 0.5, 1.0]
+  - output: out/fig/timeline/half_cpus/memory_write{write_ratio}
+    y: rss
+    yunit: MiB
+    x: time
+    where:
+      num_thread: $cpus/2
+    foreach:
+      write_ratio: [0.05, 0.5, 1.0]
+
+  #-----------------------------------------------------------------------------
+  # a legend shared among the figures
+  #-----------------------------------------------------------------------------
+  - output: out/fig/timeline/legend_line
+    y: throughput
+    x: time
+    where:
+      num_thread: $cpus
+      write_ratio: 1.0
+    legend_only: true

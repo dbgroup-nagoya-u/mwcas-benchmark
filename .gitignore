@@ -34,3 +34,6 @@
 # ignore build directories
 build
 out
+
+# ignore Python virtual environments
+.venv
