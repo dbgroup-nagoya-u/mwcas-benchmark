@@ -16,10 +16,10 @@ This directory has scripts to measure performance over parameters and to plot th
 - [`pyproject.toml`](pyproject.toml) and [`uv.lock`](uv.lock): dependencies of the scripts for uv.
 - Sample config files of `measure.py`:
     - [`mcas.yaml`](mcas.yaml): MCAS implementations over the number of threads, the number of target words, and skew parameters, each of which is varied in turn for each write ratio. Implementations without back-off are measured only over the number of threads.
-    - [`timeline.yaml`](timeline.yaml): MCAS implementations over time under high load (as many threads as CPUs or a half of them), measured with `--timeline_interval` and `--memory_timeline`.
+    - [`timeline.yaml`](timeline.yaml): MCAS implementations over time under high load (as many threads as CPUs or a half of them), measured with `--timeline_interval` and `--memory_timeline`. Implementations without back-off are also measured.
 - Sample config files of `plot.py`, which list typical figures to be output at once:
     - [`fig_mcas.yaml`](fig_mcas.yaml): figures of results by `mcas.yaml`, including ablation studies of back-off, where implementations with and without it share a color and a marker (`ablation: true`).
-    - [`fig_timeline.yaml`](fig_timeline.yaml): figures of results by `timeline.yaml`.
+    - [`fig_timeline.yaml`](fig_timeline.yaml): figures of results by `timeline.yaml`, including ablation studies of back-off as `fig_mcas.yaml`.
 - [`labels.yaml`](labels.yaml): display names of MCAS implementations for `plot.py`, whose order fixes their styles among figures.
 
 ## Steps
