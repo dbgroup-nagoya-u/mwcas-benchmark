@@ -44,11 +44,16 @@ mkdir -p bin/out
   -o bin/out/mcas.csv 2> bin/out/mcas.log
 ./bin/measure.py ./build/release/run_bench bin/timeline.yaml \
   -o bin/out/timeline.csv 2> bin/out/timeline.log
+
+# resume interrupted measurement
+./bin/measure.py ./build/release/run_bench bin/mcas.yaml \
+  -o bin/out/mcas.csv --resume 2>> bin/out/mcas.log
 ```
 
 - The progress is output to the standard error with the date and time of each run, which also appears in the `datetime` column of results.
 - If a run fails, the script reports it and continues the others, and finally exits with an error.
 - An existing CSV file is not overwritten. `--append` adds results to it if its header matches, and creates it otherwise (e.g., `--vary skew_parameter -o bin/out/mcas.csv --append` to measure performance over skew parameters again).
+- `--resume` skips the runs completed in the last measurement by its log (e.g., `bin/out/mcas.csv.log`, which is output beside the CSV file separately from the progress), and runs interrupted and failed ones again. The other arguments, `run_bench`, and the number of available CPUs must be the same, so do not rebuild `run_bench` until measurement finishes. Add `--dry-run` to show the number of remaining runs.
 - The `cpus` column records the number of CPUs available in measurement, so that figures can select results with as many threads as CPUs by `num_thread=$cpus` regardless of machines.
 - To bind CPUs and memory, run the script with `numactl` (e.g., `numactl -N 0 -m 0 ./bin/measure.py ...`). The benchmark processes inherit its policies, and the number of threads given by `max_cpus` and `divide_cpus` counts only the CPUs available to the script.
 

@@ -30,6 +30,9 @@ Examples:
   # add results to an existing CSV file (its header must match)
   %(prog)s ./build/release/run_bench bin/mcas.yaml -o results.csv --append
 
+  # resume interrupted measurement with its log (results.csv.log)
+  %(prog)s ./build/release/run_bench bin/mcas.yaml -o results.csv --resume
+
   # show combinations without running benchmarks
   %(prog)s ./build/release/run_bench bin/mcas.yaml --dry-run
 
