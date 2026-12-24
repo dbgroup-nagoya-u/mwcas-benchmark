@@ -105,7 +105,7 @@ set(MWCAS_USE_BACKOFF ON CACHE BOOL "" FORCE) # compared with mwcas_no_backoff
 FetchContent_Declare(
   mwcas
   GIT_REPOSITORY "https://github.com/dbgroup-nagoya-u/mwcas"
-  GIT_TAG "c5df39e6488238633c5ded35947be4d53d261af7" # develop (v2.2.0)
+  GIT_TAG "develop" # set the branch name temporarily
 )
 FetchContent_MakeAvailable(mwcas)
 include("${CMAKE_CURRENT_SOURCE_DIR}/cmake/mwcas_no_backoff.cmake")
