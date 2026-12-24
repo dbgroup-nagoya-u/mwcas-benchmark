@@ -6,28 +6,26 @@ buildType:
       short: Debug
       long: Include debugging information without optimizations
       buildType: Debug
-    relWithDebInfo:
-      short: RelWithDebInfo
-      long: Perform optimizations and include debugging informatin
+      settings:
+        MWCAS_BENCH_TEST_SANITIZER: none
+    tsan:
+      short: RelWithDebInfo+TSan
+      long: Perform optimizations with ThreadSanitizer
       buildType: RelWithDebInfo
+      settings:
+        MWCAS_BENCH_TEST_SANITIZER: thread
+    asan:
+      short: RelWithDebInfo+ASan/UBSan
+      long: Perform optimizations with AddressSanitizer and UndefinedBehaviorSanitizer
+      buildType: RelWithDebInfo
+      settings:
+        MWCAS_BENCH_TEST_SANITIZER: address
     release:
       short: Release
-      long: Perform optimizations and omit debugging informatin
+      long: Perform optimizations and omit debugging information
       buildType: Release
-
-parameter:
-  default: default
-  description: Build parameters
-  choices:
-    default:
-      short: Default
-      long: Build competitors
       settings:
-        MWCAS_BENCH_MAX_TARGET_NUM: 8
-        MWCAS_BENCH_USE_PMWCAS: OFF
-        MWCAS_BENCH_USE_MIMALLOC: ON
-        MWCAS_BENCH_USE_TBBMALLOC: OFF
-        DBGROUP_MAX_THREAD_NUM: 1024
+        MWCAS_BENCH_TEST_SANITIZER: none
 
 unitTest:
   default: w_test
@@ -38,3 +36,38 @@ unitTest:
       long: Build unit tests
       settings:
         MWCAS_BENCH_BUILD_TESTS: ON
+    wo_test:
+      short: w/o Test
+      long: Build no unit tests
+      settings:
+        MWCAS_BENCH_BUILD_TESTS: OFF
+
+allocator:
+  default: default
+  description: Memory allocators
+  choices:
+    default:
+      short: malloc
+      long: Use the default memory allocator
+      settings:
+        MWCAS_BENCH_OVERRIDE_MIMALLOC: OFF
+    mimalloc:
+      short: mimalloc
+      long: Override memory allocation by mimalloc in all build types
+      settings:
+        MWCAS_BENCH_OVERRIDE_MIMALLOC: ON
+
+competitor:
+  default: default
+  description: Optional competitors
+  choices:
+    default:
+      short: w/o PMwCAS
+      long: Build only our MwCAS implementations
+      settings:
+        MWCAS_BENCH_USE_PMWCAS: OFF
+    pmwcas:
+      short: w/ PMwCAS
+      long: Build microsoft/pmwcas as a competitor
+      settings:
+        MWCAS_BENCH_USE_PMWCAS: ON

@@ -7,8 +7,9 @@ if(NOT TARGET microsoft::pmwcas)
     microsoft_pmwcas
     GIT_REPOSITORY "https://github.com/microsoft/pmwcas.git"
     GIT_TAG "3c50dec9cfbe31e3c4b02ef7e0ffd9f0a210adc3" # latest at Feb. 23, 2024
+    SOURCE_SUBDIR "include" # only fetch sources because this has no CMakeLists.txt
   )
-  FetchContent_Populate(microsoft_pmwcas)
+  FetchContent_MakeAvailable(microsoft_pmwcas)
   set(MICROSOFT_PMWCAS_SOURCES
     ${microsoft_pmwcas_SOURCE_DIR}/src/common/allocator_internal.cc
     ${microsoft_pmwcas_SOURCE_DIR}/src/common/pmwcas_internal.cc
@@ -33,7 +34,10 @@ if(NOT TARGET microsoft::pmwcas)
   target_compile_features(microsoft_pmwcas PUBLIC
     "cxx_std_11"
   )
-  target_include_directories(microsoft_pmwcas PUBLIC
+  target_compile_options(microsoft_pmwcas PRIVATE
+    -w # ignore warnings in sources
+  )
+  target_include_directories(microsoft_pmwcas SYSTEM PUBLIC
     "${microsoft_pmwcas_SOURCE_DIR}/"
     "${microsoft_pmwcas_SOURCE_DIR}/src"
     "${microsoft_pmwcas_SOURCE_DIR}/include"

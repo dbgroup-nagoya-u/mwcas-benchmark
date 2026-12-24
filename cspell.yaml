@@ -1,0 +1,60 @@
+version: "0.2"
+enabledFileTypes:
+  "*": true
+  ignore: false
+useGitignore: true
+ignorePaths:
+  - .clang-format
+  - .clang-tidy
+  - .gitignore
+  - .vscode
+  - cspell.yaml
+  - "**/*.svg"
+ignoreRegExpList:
+  - /#include\s*[<"][^>"]*[>"]/g
+  - /NOLINT(?:BEGIN|END|NEXTLINE)?(?:\([^)]*\))?/g
+  - /(?<![\w-])-[DWf][\w-]*/g
+overrides:
+  - filename: "**/*.md"
+    dictionaries:
+      - cpp
+      - cpp-legacy
+      - cpp-refined
+    ignoreRegExpList:
+      - /\\[A-Za-z]+/g
+words:
+  - absl
+  - AOPT
+  - CASN
+  - cpus
+  - ctest
+  - dbgroup
+  - endforeach
+  - endfunction
+  - helpshort
+  - hline
+  - JPNP
+  - KAKENHI
+  - libnuma
+  - logx
+  - malloc
+  - MCAS
+  - mimalloc
+  - mwcas
+  - NEDO
+  - NUMA
+  - numactl
+  - NVRAM
+  - PMWCAS
+  - pyproject
+  - setarch
+  - STREQUAL
+  - SUBDIRS
+  - TOUPPER
+  - tput
+  - tsan
+  - venv
+  - xtick
+  - ylabel
+  - yunit
+  - zipf

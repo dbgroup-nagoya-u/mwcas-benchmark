@@ -20,58 +20,107 @@
 // C++ standard libraries
 #include <algorithm>
 #include <cstddef>
-#include <random>
+#include <stdexcept>
+#include <utility>
 
-namespace dbgroup
+// our libraries
+#include <dbgroup/random/ratio_selector.hpp>
+
+namespace dbgroup::mwcas_bench
 {
+namespace
+{
+/*############################################################################*
+ * Local utilities
+ *############################################################################*/
+
+/**
+ * @param target_num The number of target words of each MwCAS operation.
+ * @param arr_cap The number of words in an array.
+ * @return The given number of target words.
+ * @throw std::invalid_argument if unique target words cannot be selected.
+ */
+auto
+CheckTargetNum(  //
+    const size_t target_num,
+    const size_t arr_cap)  //
+    -> size_t
+{
+  if (target_num == 0 || target_num > arr_cap) {
+    throw std::invalid_argument{"The number of target words must be in [1, array capacity]."};
+  }
+  return target_num;
+}
+
+}  // namespace
+
+/*############################################################################*
+ * OperationEngine
+ *############################################################################*/
 
 OperationEngine::OperationEngine(  //
     const size_t target_num,
-    const size_t array_cap,
+    const size_t arr_cap,
     const double skew_param,
-    const size_t random_seed,
-    const double read_ratio)
-    : arr_cap_{array_cap}
-    , target_num_{target_num}
-    , skew_parameter_{skew_param}
-    , read_ratio_{read_ratio}
+    const double write_ratio,
+    const size_t rand_seed)
+    : target_num_{CheckTargetNum(target_num, arr_cap)}
+    , arr_cap_{arr_cap}
+    , zipf_{0UL, arr_cap - 1UL, skew_param}
+    , permutation_{0UL, arr_cap - 1UL, rand_seed}
+    , op_selector_{{{kRead, 1.0 - write_ratio}, {kMCAS, write_ratio}}}
 {
-  pos_index_.reserve(array_cap);
-  for (size_t i = 0; i < array_cap; ++i) {
-    pos_index_.emplace_back(i);
-  }
-  std::mt19937_64 rand_engine{random_seed};
-  std::shuffle(pos_index_.begin(), pos_index_.end(), rand_engine);
+}
+
+/*############################################################################*
+ * OperationEngine::OPIter
+ *############################################################################*/
+
+OperationEngine::OPIter::OPIter(  //
+    const size_t target_num,
+    const size_t arr_cap,
+    const Zipf& zipf,
+    const Permutation& permutation,
+    ::dbgroup::random::RatioSelector<OPType> op_selector,
+    const size_t rand_seed)
+    : target_num_{target_num}
+    , arr_cap_{arr_cap}
+    , zipf_{zipf}
+    , permutation_{permutation}
+    , op_selector_{std::move(op_selector)}
+    , rand_{rand_seed}
+{
+  positions_.reserve(target_num);
+  ++(*this);
 }
 
 auto
 OperationEngine::OPIter::operator++()  //
     -> OPIter&
 {
-  if (type_dist_(rand_) < read_ratio_) {
-    // prepare a Read operation
-    type_ = kRead;
-    positions_[0] = pos_index_[zipf_(rand_)];
+  type_ = op_selector_(rand_);
+  positions_.clear();
+  if (type_ == kRead) {
+    // a single target needs neither duplicate checks nor sorting
+    positions_.emplace_back(permutation_(zipf_(rand_)));
     return *this;
   }
-  // prepare an MwCAS operation
-  type_ = kMwCAS;
-  // generate unique targets
-  auto&& cur_end = positions_.begin();
-  for (size_t i = 0; i < target_num_; ++i, ++cur_end) {
+
+  // select unique targets
+  while (positions_.size() < target_num_) {
     auto pos = zipf_(rand_);
-    while (std::find(positions_.begin(), cur_end, pos) != cur_end) {
-      // continue until the different target is selected
-      ++pos;
+    while (std::ranges::find(positions_, pos) != positions_.end()) {
+      pos = (pos + 1) % arr_cap_;  // use the next word instead of the duplicate
     }
-    positions_[i] = pos;
+    positions_.emplace_back(pos);
   }
-  // convert to array positions and sort
-  for (size_t i = 0; i < target_num_; ++i) {
-    positions_[i] = pos_index_[positions_[i]];
+
+  // convert them to actual positions and sort these to prevent deadlocks
+  for (auto& pos : positions_) {
+    pos = permutation_(pos);
   }
-  std::sort(positions_.begin(), positions_.end());
+  std::ranges::sort(positions_);
   return *this;
 }
 
-}  // namespace dbgroup
+}  // namespace dbgroup::mwcas_bench

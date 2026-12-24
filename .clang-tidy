@@ -5,45 +5,33 @@ clang-diagnostic-*,
 bugprone-*,
 -bugprone-easily-swappable-parameters,
 cert-*,
--cert-err58-cpp,
 -cert-msc32-c,
 -cert-msc51-cpp,
 cppcoreguidelines-*,
 -cppcoreguidelines-avoid-c-arrays,
+-cppcoreguidelines-avoid-magic-numbers,
 -cppcoreguidelines-avoid-do-while,
--cppcoreguidelines-avoid-goto,
--cppcoreguidelines-init-variables,
--cppcoreguidelines-non-private-member-variables-in-classes,
--cppcoreguidelines-owning-memory,
--cppcoreguidelines-pro-bounds-array-to-pointer-decay,
 -cppcoreguidelines-pro-bounds-constant-array-index,
--cppcoreguidelines-pro-bounds-pointer-arithmetic,
 concurrency-*,
 google-*,
--google-runtime-references,
 hicpp-*,
 -hicpp-avoid-c-arrays,
--hicpp-avoid-goto,
 -hicpp-braces-around-statements,
--hicpp-no-array-decay,
+-hicpp-no-assembler,
 llvm-*,
 -llvm-header-guard,
 misc-*,
--misc-non-private-member-variables-in-classes,
 modernize-*,
 -modernize-avoid-c-arrays,
 -modernize-loop-convert,
--modernize-use-trailing-return-type,
 readability-*,
 -readability-braces-around-statements,
--readability-function-cognitive-complexity,
 -readability-identifier-length,
--readability-implicit-bool-conversion,
--readability-inconsistent-declaration-parameter-name,
+-readability-magic-numbers,
 -readability-redundant-member-init,
 performance-*,'
 WarningsAsErrors: ''
-HeaderFilterRegex: '.*include/.*'
+HeaderFilterRegex: '.*/include/dbgroup/mwcas_benchmark/.*'
 FormatStyle:     none
 CheckOptions:
   - key:             readability-identifier-naming.ClassCase
@@ -58,7 +46,9 @@ CheckOptions:
     value:           CamelCase
   - key:             readability-identifier-naming.MemberCase
     value:           lower_case
-  - key:             readability-identifier-naming.MemberSuffix
+  - key:             readability-identifier-naming.PrivateMemberSuffix
+    value:           _
+  - key:             readability-identifier-naming.ProtectedMemberSuffix
     value:           _
   - key:             readability-identifier-naming.ParameterCase
     value:           lower_case
@@ -68,6 +58,12 @@ CheckOptions:
     value:           CamelCase
   - key:             readability-identifier-naming.VariableCase
     value:           lower_case
+  - key:             readability-identifier-naming.StaticVariableCase
+    value:           lower_case
+  - key:             readability-identifier-naming.ClassMemberCase
+    value:           lower_case
+  - key:             readability-identifier-naming.ClassMemberSuffix
+    value:           _
   - key:             cert-dcl16-c.NewSuffixes
     value:           'L;LL;LU;LLU'
   - key:             cert-oop54-cpp.WarnOnlyIfThisHasSuspiciousField
