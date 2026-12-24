@@ -95,7 +95,7 @@ set(CPP_BENCH_BUILD_ABSL_FLAGS ON)
 FetchContent_Declare(
   cpp-benchmark
   GIT_REPOSITORY "https://github.com/dbgroup-nagoya-u/cpp-benchmark"
-  GIT_TAG "34f312a46fd0afd5157ec8f465212bd44e39ca49" # develop after v2.12.0
+  GIT_TAG "28d17e46fb48db2dd73fc93e720f4dda85b35ed6" # develop after v2.12.0
 )
 FetchContent_MakeAvailable(cpp-benchmark)
 
