@@ -1,5 +1,6 @@
 # Display names of competitors, whose order fixes their styles among figures. Implementations with
-# and without back-off are grouped to share a color.
+# and without back-off are grouped to share a color and a marker (`ablation: true` in fig_*.yaml),
+# where the last one in each group is emphasized (i.e., has solid lines and filled markers).
 
 series:
   dlf_mwcas: MCAS (DLF)

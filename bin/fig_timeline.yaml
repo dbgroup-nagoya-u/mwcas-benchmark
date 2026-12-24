@@ -6,6 +6,7 @@
 csv: out/timeline.csv
 labels: labels.yaml
 legend: none
+ablation: true # share colors and markers in groups of labels.yaml, whose originals have solid lines
 trim_tail: true
 xtick_stride: 10 # the same ticks among figures (every second in intervals of 100 ms)
 pdf: # options only for PDF figures (`--format pdf`), four of which fit in the text width of papers

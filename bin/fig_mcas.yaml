@@ -6,6 +6,7 @@
 csv: out/mcas.csv
 labels: labels.yaml
 legend: none
+ablation: true # share colors and markers in groups of labels.yaml, whose originals have solid lines
 pdf: # options only for PDF figures (`--format pdf`), four of which fit in the text width of papers
   width: 42.5mm
   aspect: 0.6
@@ -158,8 +159,9 @@ figures:
       write_ratio: [1.0]
 
   #-----------------------------------------------------------------------------
-  # ablation studies of back-off over the number of threads, where implementations
-  # with and without back-off share a color (see labels.yaml)
+  # ablation studies of back-off over the number of threads and latency
+  # distributions, where implementations with and without back-off share a color
+  # and a marker (see labels.yaml)
   #-----------------------------------------------------------------------------
   - output: out/fig/mcas/backoff/throughput_write{write_ratio}
     y: throughput
@@ -200,6 +202,38 @@ figures:
     foreach:
       op: [MCAS]
       write_ratio: [1.0]
+  - output: out/fig/mcas/backoff/latency_box_write{write_ratio}
+    kind: box
+    y: latency
+    yunit: us
+    x: op
+    where:
+      impl: *ablation
+      target_num: 3
+      skew_parameter: 1.0
+      num_thread: $cpus/2
+      op!=: Total
+    foreach:
+      write_ratio: [0.05, 0.5, 1.0]
+  - &backoff_dist
+    output: out/fig/mcas/backoff/latency_{op}_write{write_ratio}
+    y: latency:{op}
+    ylabel: "{op} latency [µs]"
+    yunit: us
+    logy: true
+    x: percentile
+    where:
+      impl: *ablation
+      target_num: 3
+      skew_parameter: 1.0
+      num_thread: $cpus/2
+    foreach:
+      op: [Read, MCAS]
+      write_ratio: [0.05, 0.5]
+  - <<: *backoff_dist # without read operations
+    foreach:
+      op: [MCAS]
+      write_ratio: [1.0]
   - output: out/fig/mcas/backoff/legend_line
     y: throughput
     x: num_thread
@@ -208,6 +242,17 @@ figures:
       target_num: 3
       skew_parameter: 1.0
       write_ratio: 1.0
+    legend_only: true
+  - output: out/fig/mcas/backoff/legend_box
+    kind: box
+    y: latency
+    x: op
+    where:
+      impl: *ablation
+      target_num: 3
+      skew_parameter: 1.0
+      write_ratio: 1.0
+      num_thread: $cpus/2
     legend_only: true
 
   #-----------------------------------------------------------------------------
